@@ -4,7 +4,7 @@ import (
 	"errors"
 	"runtime/debug"
 
-	"git.blackforestbytes.com/BlackForestBytes/goext/langext"
+	"ffsyncclient/goext/langext"
 )
 
 const FFSCLIENT_VERSION = "1.11.0"

@@ -4,9 +4,9 @@ import (
 	"ffsyncclient/cli"
 	"ffsyncclient/consts"
 	"ffsyncclient/fferr"
+	"ffsyncclient/goext/langext"
 	"ffsyncclient/models"
 	"github.com/joomcode/errorx"
-	"git.blackforestbytes.com/BlackForestBytes/goext/langext"
 )
 
 type CLIArgumentsRecordsUpdate struct {

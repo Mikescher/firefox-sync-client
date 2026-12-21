@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"ffsyncclient/cli"
 	"ffsyncclient/fferr"
+	"ffsyncclient/goext/langext"
 	"fmt"
 	"github.com/joomcode/errorx"
-	"git.blackforestbytes.com/BlackForestBytes/goext/langext"
 	"time"
 )
 

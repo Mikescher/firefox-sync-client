@@ -8,11 +8,10 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"ffsyncclient/fferr"
+	"ffsyncclient/goext/langext"
+	"ffsyncclient/goext/termext"
 	"fmt"
 	"github.com/joomcode/errorx"
-	"git.blackforestbytes.com/BlackForestBytes/goext/langext"
-	"git.blackforestbytes.com/BlackForestBytes/goext/mathext"
-	"git.blackforestbytes.com/BlackForestBytes/goext/termext"
 	"golang.org/x/term"
 	"io"
 	"os"
@@ -140,7 +139,7 @@ func (c FFSContext) printPrimaryTable(data [][]string, columnFilter []int, trunc
 	lens := make([]int, len(data[0]))
 	for _, row := range data {
 		for i, cell := range row {
-			lens[i] = mathext.Max(lens[i], len([]rune(cell)))
+			lens[i] = max(lens[i], len([]rune(cell)))
 		}
 	}
 

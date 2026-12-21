@@ -4,8 +4,7 @@ import (
 	"ffsyncclient/cli"
 	"ffsyncclient/consts"
 	"ffsyncclient/fferr"
-	"git.blackforestbytes.com/BlackForestBytes/goext/langext"
-	"git.blackforestbytes.com/BlackForestBytes/goext/mathext"
+	"ffsyncclient/goext/langext"
 	"strings"
 )
 
@@ -85,7 +84,7 @@ func (a *CLIArgumentsHelp) Execute(ctx *cli.FFSContext) error {
 					right = "  # " + right
 				}
 				verbhelpBase = append(verbhelpBase, []string{left, right})
-				leftlen = mathext.Max(leftlen, len(left))
+				leftlen = max(leftlen, len(left))
 			}
 		}
 		for _, mode := range cli.ModesSpecial {
@@ -97,7 +96,7 @@ func (a *CLIArgumentsHelp) Execute(ctx *cli.FFSContext) error {
 					right = "  # " + right
 				}
 				verbhelpSpec = append(verbhelpSpec, []string{left, right})
-				leftlen = mathext.Max(leftlen, len(left))
+				leftlen = max(leftlen, len(left))
 			}
 		}
 
@@ -108,7 +107,7 @@ func (a *CLIArgumentsHelp) Execute(ctx *cli.FFSContext) error {
 				right = "  # " + right
 			}
 			opthelp = append(opthelp, []string{left, right})
-			leftlen = mathext.Max(leftlen, len(left))
+			leftlen = max(leftlen, len(left))
 		}
 
 		ctx.PrintPrimaryOutput("")

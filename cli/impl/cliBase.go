@@ -4,10 +4,10 @@ import (
 	"ffsyncclient/cli"
 	"ffsyncclient/consts"
 	"ffsyncclient/fferr"
+	"ffsyncclient/goext/langext"
 	"ffsyncclient/syncclient"
 	"fmt"
 	"github.com/joomcode/errorx"
-	"git.blackforestbytes.com/BlackForestBytes/goext/langext"
 	"os"
 )
 

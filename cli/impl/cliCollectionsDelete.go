@@ -4,7 +4,7 @@ import (
 	"ffsyncclient/cli"
 	"ffsyncclient/consts"
 	"ffsyncclient/fferr"
-	"git.blackforestbytes.com/BlackForestBytes/goext/langext"
+	"ffsyncclient/goext/langext"
 )
 
 type CLIArgumentsCollectionsDelete struct {

@@ -3,8 +3,8 @@ package models
 import (
 	"encoding/xml"
 	"ffsyncclient/cli"
+	"ffsyncclient/goext/langext"
 	"fmt"
-	"git.blackforestbytes.com/BlackForestBytes/goext/langext"
 	"time"
 )
 

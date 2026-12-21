@@ -4,9 +4,9 @@ import (
 	"ffsyncclient/cli"
 	"ffsyncclient/consts"
 	"ffsyncclient/fferr"
+	"ffsyncclient/goext/langext"
 	"ffsyncclient/models"
 	"fmt"
-	"git.blackforestbytes.com/BlackForestBytes/goext/langext"
 	"strconv"
 )
 

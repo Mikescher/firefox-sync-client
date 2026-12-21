@@ -2,7 +2,7 @@ package cli
 
 import (
 	"ffsyncclient/consts"
-	"git.blackforestbytes.com/BlackForestBytes/goext/termext"
+	"ffsyncclient/goext/termext"
 	"golang.org/x/term"
 	"os"
 	"time"

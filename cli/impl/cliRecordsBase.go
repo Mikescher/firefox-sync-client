@@ -3,7 +3,7 @@ package impl
 import (
 	"encoding/json"
 	"ffsyncclient/cli"
-	"git.blackforestbytes.com/BlackForestBytes/goext/langext"
+	"ffsyncclient/goext/langext"
 )
 
 type CLIArgumentsRecordsUtil struct {
