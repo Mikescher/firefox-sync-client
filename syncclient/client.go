@@ -14,7 +14,6 @@ import (
 	"ffsyncclient/goext/timeext"
 	"ffsyncclient/models"
 	"fmt"
-	"github.com/joomcode/errorx"
 	"io"
 	"net"
 	"net/http"
@@ -22,6 +21,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/joomcode/errorx"
 )
 
 type FxAClient struct {
@@ -991,6 +992,120 @@ func (f FxAClient) CheckSession(ctx *cli.FFSContext, session FFSyncSession) (boo
 	}
 
 	return true, nil
+}
+
+func (f FxAClient) ListDevices(ctx *cli.FFSContext, session FFSyncSession) ([]models.Device, error) {
+	binResp, _, err := f.requestWithHawkToken(ctx, "GET", "/account/devices", nil, session.SessionToken, "sessionToken")
+	if err != nil {
+		return nil, errorx.Decorate(err, "API request failed")
+	}
+
+	var resp listDevicesResponseSchema
+	err = json.Unmarshal(binResp, &resp)
+	if err != nil {
+		return nil, errorx.Decorate(err, "failed to unmarshal response:\n"+string(binResp))
+	}
+
+	result := make([]models.Device, 0, len(resp))
+	for _, v := range resp {
+		device := models.Device{
+			ID:                v.ID,
+			Name:              v.Name,
+			Type:              v.Type,
+			IsCurrentDevice:   v.IsCurrentDevice,
+			AvailableCommands: v.AvailableCommands,
+		}
+		if v.LastAccessTime != nil {
+			device.LastAccess = langext.Ptr(time.UnixMilli(*v.LastAccessTime))
+		}
+		result = append(result, device)
+	}
+
+	return result, nil
+}
+
+func (f FxAClient) SendTab(ctx *cli.FFSContext, session FFSyncSession, device models.Device, title string, tabURL string) (bool, error) {
+	var commandKeys deviceCommandKeysSchema
+	err := json.Unmarshal([]byte(device.AvailableCommands[consts.DeviceCommandSendTab]), &commandKeys)
+	if err != nil {
+		return false, errorx.Decorate(err, "failed to unmarshal send-tab keys of device")
+	}
+
+	clientState := sha256.Sum256(session.KeyB)
+	keyID := hex.EncodeToString(clientState[0:16])
+
+	ctx.PrintVerboseKV("KeyID", keyID)
+	ctx.PrintVerboseKV("KeyID<device>", commandKeys.KeyID)
+
+	if commandKeys.KeyID != keyID {
+		return false, fferr.NewDirectOutput(consts.ExitcodeInvalidTargetDevice, "The device '"+device.Name+"' uses a different sync-key (was the account password reset?)")
+	}
+
+	syncKeys, err := keyBundleFromMasterKey(session.KeyB, "identity.mozilla.com/picl/v1/oldsync")
+	if err != nil {
+		return false, errorx.Decorate(err, "Failed to generate syncKeys")
+	}
+
+	binPublicKeys, err := decryptPayload(ctx, commandKeys.Ciphertext, commandKeys.IV, commandKeys.HMAC, syncKeys)
+	if err != nil {
+		return false, errorx.Decorate(err, "failed to decrypt send-tab keys of device")
+	}
+
+	var publicKeys deviceCommandPublicKeysSchema
+	err = json.Unmarshal(binPublicKeys, &publicKeys)
+	if err != nil {
+		return false, errorx.Decorate(err, "failed to unmarshal send-tab keys of device")
+	}
+
+	publicKey, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(publicKeys.PublicKey, "="))
+	if err != nil {
+		return false, errorx.Decorate(err, "failed to b64-decode publicKey")
+	}
+
+	authSecret, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(publicKeys.AuthSecret, "="))
+	if err != nil {
+		return false, errorx.Decorate(err, "failed to b64-decode authSecret")
+	}
+
+	plainPayload, err := json.Marshal(sendTabPayloadSchema{
+		FlowID:   hex.EncodeToString(randBytes(16)),
+		StreamID: hex.EncodeToString(randBytes(16)),
+		Entries:  []sendTabEntrySchema{{Title: title, URL: tabURL}},
+	})
+	if err != nil {
+		return false, errorx.Decorate(err, "failed to marshal payload")
+	}
+
+	encrypted, err := encryptWebPush(plainPayload, publicKey, authSecret)
+	if err != nil {
+		return false, errorx.Decorate(err, "failed to encrypt payload")
+	}
+
+	body := invokeCommandRequestSchema{
+		Target:  device.ID,
+		Command: consts.DeviceCommandSendTab,
+		Payload: invokeCommandPayloadSchema{Encrypted: base64.RawURLEncoding.EncodeToString(encrypted)},
+	}
+
+	binResp, _, err := f.requestWithHawkToken(ctx, "POST", "/account/devices/invoke_command", body, session.SessionToken, "sessionToken")
+	if err != nil {
+		return false, errorx.Decorate(err, "API request failed")
+	}
+
+	var resp invokeCommandResponseSchema
+	err = json.Unmarshal(binResp, &resp)
+	if err != nil {
+		return false, errorx.Decorate(err, "failed to unmarshal response:\n"+string(binResp))
+	}
+
+	if !resp.Enqueued {
+		return false, errorx.InternalError.New("The server did not accept the tab:\n" + string(binResp))
+	}
+
+	ctx.PrintVerboseKV("Notified", resp.Notified)
+	ctx.PrintVerboseKV("NotifyError", resp.NotifyError)
+
+	return resp.Notified, nil
 }
 
 func (f FxAClient) PutRecord(ctx *cli.FFSContext, session FFSyncSession, collection string, data models.RecordUpdate, forceCreateNew bool, forceUpdateExisting bool) error {

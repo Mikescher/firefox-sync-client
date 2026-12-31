@@ -119,6 +119,52 @@ type sessionStatusResponseSchema struct {
 	UserID string `json:"uid"`
 }
 
+type listDevicesResponseSchema []struct {
+	ID                string            `json:"id"`
+	Name              string            `json:"name"`
+	Type              string            `json:"type"`
+	IsCurrentDevice   bool              `json:"isCurrentDevice"`
+	LastAccessTime    *int64            `json:"lastAccessTime"`
+	AvailableCommands map[string]string `json:"availableCommands"`
+}
+
+type deviceCommandKeysSchema struct {
+	KeyID string `json:"kid"`
+	payloadSchema
+}
+
+type deviceCommandPublicKeysSchema struct {
+	PublicKey  string `json:"publicKey"`
+	AuthSecret string `json:"authSecret"`
+}
+
+type sendTabPayloadSchema struct {
+	FlowID   string               `json:"flowID"`
+	StreamID string               `json:"streamID"`
+	Entries  []sendTabEntrySchema `json:"entries"`
+}
+
+type sendTabEntrySchema struct {
+	Title string `json:"title"`
+	URL   string `json:"url"`
+}
+
+type invokeCommandRequestSchema struct {
+	Target  string                     `json:"target"`
+	Command string                     `json:"command"`
+	Payload invokeCommandPayloadSchema `json:"payload"`
+}
+
+type invokeCommandPayloadSchema struct {
+	Encrypted string `json:"encrypted"`
+}
+
+type invokeCommandResponseSchema struct {
+	Enqueued    bool   `json:"enqueued"`
+	Notified    bool   `json:"notified"`
+	NotifyError string `json:"notifyError"`
+}
+
 type oauthTokenRequestSchema struct {
 	GrantType    string `json:"grant_type"`
 	AccessType   string `json:"access_type,omitempty"`

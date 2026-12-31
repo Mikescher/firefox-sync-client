@@ -9,6 +9,7 @@ const (
 	ModeTokenRefresh             Mode = "refresh"
 	ModeCheckSession             Mode = "check-session"
 	ModeQuotaGet                 Mode = "quota"
+	ModeDevicesList              Mode = "devices"
 	ModeCollectionsList          Mode = "collections"
 	ModeRecordsList              Mode = "list"
 	ModeRecordsGet               Mode = "get"
@@ -42,6 +43,7 @@ const (
 	ModeHistoryDelete            Mode = "history delete"
 	ModeTabsBase                 Mode = "tabs"
 	ModeTabsList                 Mode = "tabs list"
+	ModeTabsSend                 Mode = "tabs send"
 )
 
 var ModesBase = []Mode{
@@ -51,6 +53,7 @@ var ModesBase = []Mode{
 
 	ModeCollectionsList,
 	ModeQuotaGet,
+	ModeDevicesList,
 	ModeRecordsList,
 	ModeRecordsGet,
 	ModeRecordsDelete,
@@ -93,6 +96,7 @@ var ModesSpecial = []Mode{
 
 	ModeTabsBase,
 	ModeTabsList,
+	ModeTabsSend,
 }
 
 type Verb interface {

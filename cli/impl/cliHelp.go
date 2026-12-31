@@ -151,6 +151,7 @@ func (a *CLIArgumentsHelp) Execute(ctx *cli.FFSContext) error {
 		ctx.PrintPrimaryOutput("  83            (create-bookmarks): Parent record is not a folder")
 		ctx.PrintPrimaryOutput("  84            (create-bookmarks): The position in the parent would be out of bounds")
 		ctx.PrintPrimaryOutput("  85            (update-bookmarks): One of the specified fields is not valid on the record type")
+		ctx.PrintPrimaryOutput("  86            (tabs send): Target device not found, ambiguous or not able to receive tabs")
 		ctx.PrintPrimaryOutput("")
 		return fferr.NewEmpty(a.ExitCode)
 

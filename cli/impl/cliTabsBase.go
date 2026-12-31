@@ -35,7 +35,7 @@ func (a *CLIArgumentsTabsBase) ShortHelp() [][]string {
 
 func (a *CLIArgumentsTabsBase) FullHelp() []string {
 	r := []string{
-		"$> ffsclient tabs (list)",
+		"$> ffsclient tabs (list|send)",
 		"======================================================",
 		"",
 		"",

@@ -24,4 +24,5 @@ var (
 	ExitcodeParentNotAFolder          = FFExitCode{83}
 	ExitcodeInvalidPosition           = FFExitCode{84}
 	ExitcodeBookmarkFieldNotSupported = FFExitCode{85}
+	ExitcodeInvalidTargetDevice       = FFExitCode{86}
 )

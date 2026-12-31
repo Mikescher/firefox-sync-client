@@ -44,6 +44,7 @@ var __ModeValues = []Mode{
 	ModeTokenRefresh,
 	ModeCheckSession,
 	ModeQuotaGet,
+	ModeDevicesList,
 	ModeCollectionsList,
 	ModeRecordsList,
 	ModeRecordsGet,
@@ -77,6 +78,7 @@ var __ModeValues = []Mode{
 	ModeHistoryDelete,
 	ModeTabsBase,
 	ModeTabsList,
+	ModeTabsSend,
 }
 
 func ModeValues() []Mode {

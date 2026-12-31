@@ -4,15 +4,18 @@ import (
 	"bytes"
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/ecdh"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/hex"
 	"ffsyncclient/cli"
 	"io"
 
 	"ffsyncclient/goext/langext"
+
 	"github.com/joomcode/errorx"
 	"github.com/zenazn/pkcs7pad"
 	"golang.org/x/crypto/hkdf"
@@ -209,4 +212,77 @@ func encryptPayload(ctx *cli.FFSContext, plaintext string, key KeyBundle) (strin
 	rawiv := base64.StdEncoding.EncodeToString(iv)
 
 	return rawciphertext, rawiv, rawhmac, nil
+}
+
+func encryptWebPush(plaintext []byte, receiverPublicKey []byte, authSecret []byte) ([]byte, error) {
+	const recordSize = 4096
+	const chunkSize = recordSize - 16 - 1 // each record also contains the GCM tag and a delimiter byte
+
+	receiverKey, err := ecdh.P256().NewPublicKey(receiverPublicKey)
+	if err != nil {
+		return nil, errorx.Decorate(err, "invalid receiver public-key")
+	}
+
+	senderKey, err := ecdh.P256().GenerateKey(rand.Reader)
+	if err != nil {
+		return nil, errorx.Decorate(err, "failed to generate sender key")
+	}
+	senderPublicKey := senderKey.PublicKey().Bytes()
+
+	sharedSecret, err := senderKey.ECDH(receiverKey)
+	if err != nil {
+		return nil, errorx.Decorate(err, "ecdh failed")
+	}
+
+	salt := randBytes(16)
+
+	ikm := make([]byte, 32)
+	info := bytes.Join([][]byte{[]byte("WebPush: info\x00"), receiverPublicKey, senderPublicKey}, nil)
+	if _, err = io.ReadFull(hkdf.New(sha256.New, sharedSecret, authSecret, info), ikm); err != nil {
+		return nil, errorx.Decorate(err, "hkdf failed")
+	}
+
+	key := make([]byte, 16)
+	if _, err = io.ReadFull(hkdf.New(sha256.New, ikm, salt, []byte("Content-Encoding: aes128gcm\x00")), key); err != nil {
+		return nil, errorx.Decorate(err, "hkdf failed")
+	}
+
+	baseNonce := make([]byte, 12)
+	if _, err = io.ReadFull(hkdf.New(sha256.New, ikm, salt, []byte("Content-Encoding: nonce\x00")), baseNonce); err != nil {
+		return nil, errorx.Decorate(err, "hkdf failed")
+	}
+
+	block, err := aes.NewCipher(key)
+	if err != nil {
+		return nil, errorx.Decorate(err, "cannot create aes cipher")
+	}
+
+	gcm, err := cipher.NewGCM(block)
+	if err != nil {
+		return nil, errorx.Decorate(err, "cannot create gcm cipher")
+	}
+
+	result := bytes.Clone(salt)
+	result = binary.BigEndian.AppendUint32(result, recordSize)
+	result = append(result, byte(len(senderPublicKey)))
+	result = append(result, senderPublicKey...)
+
+	for i := uint64(0); ; i++ {
+		chunk := plaintext[:min(len(plaintext), chunkSize)]
+		plaintext = plaintext[len(chunk):]
+
+		delimiter := byte(1)
+		if len(plaintext) == 0 {
+			delimiter = 2 // marks the last record
+		}
+
+		nonce := bytes.Clone(baseNonce)
+		binary.BigEndian.PutUint64(nonce[4:], binary.BigEndian.Uint64(nonce[4:])^i)
+
+		result = gcm.Seal(result, nonce, append(bytes.Clone(chunk), delimiter), nil)
+
+		if len(plaintext) == 0 {
+			return result, nil
+		}
+	}
 }

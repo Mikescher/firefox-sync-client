@@ -183,6 +183,7 @@ Basic Usage:
   ffsclient collections                                            List all available collections
             [--usage]                                                # Include usage (storage space)
   ffsclient quota                                                  Query the storage quota of the current user
+  ffsclient devices                                                List all devices of the current account
   ffsclient list <collection>                                      Get a all records in a collection (use --format to define the format)
             (--raw | --decoded | --ids)                              # Return raw data, decoded payload, or only IDs
             [--after <rfc3339>]                                      # Return only fields updated after this date
@@ -294,6 +295,8 @@ Usage:
             [--offset <o>]                                           # Skip the first <n> elements (clients)
             [--include-deleted]                                      # Show deleted entries
             [--only-deleted]                                         # Show only deleted entries
+  ffsclient tabs send <device> <url>                               Send a tab to another device (<device> is either a device-id or a device-name)
+            [--title <title>]                                        # The title of the tab (default: the url)
 
 Hint:
   # If you need to supply a record-id / collection that starts with an minus, use the --!arg=... syntax
@@ -358,6 +361,7 @@ Exit Codes:
   83            (create-bookmarks): Parent record is not a folder
   84            (create-bookmarks): The position in the parent would be out of bounds
   85            (update-bookmarks): One of the specified fields is not valid on the record type
+  86            (tabs send): Target device not found, ambiguous or not able to receive tabs
 ```
 
 
