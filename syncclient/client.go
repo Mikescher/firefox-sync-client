@@ -1236,6 +1236,15 @@ func (f FxAClient) doRequestWithRetries(ctx *cli.FFSContext, req *http.Request, 
 
 	ctx.PrintVerbose(fmt.Sprintf("Start HTTP call to %s [[ try %d ]]", req.URL.String(), try))
 
+	if try > 1 && req.GetBody != nil {
+		// the previous try already consumed req.Body
+		body, err := req.GetBody()
+		if err != nil {
+			return nil, errorx.Decorate(err, "failed to reset request-body")
+		}
+		req.Body = body
+	}
+
 	resp, err := f.client.Do(req)
 	if err != nil {
 		ctx.PrintVerbose(fmt.Sprintf("HTTP call returned an error (%s)", err.Error()))
