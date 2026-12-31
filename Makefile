@@ -47,8 +47,8 @@ package:
 	GOARCH=386   GOOS=windows               go build -o _out/ffsclient_win-386.exe         -tags timetzdata -ldflags "-w -s" ./cmd/ffsclient  # Windows - 32 bit
 	GOARCH=amd64 GOOS=windows               go build -o _out/ffsclient_win-amd64.exe       -tags timetzdata -ldflags "-w -s" ./cmd/ffsclient  # Windows - 64 bit
 	GOARCH=arm64 GOOS=windows               go build -o _out/ffsclient_win-arm64.exe       -tags timetzdata -ldflags "-w -s" ./cmd/ffsclient  # Windows - ARM
-	GOARCH=amd64 GOOS=darwin                go build -o _out/ffsclient_macos-amd64                                           ./cmd/ffsclient  # macOS - 32 bit
 	GOARCH=amd64 GOOS=darwin                go build -o _out/ffsclient_macos-amd64                                           ./cmd/ffsclient  # macOS - 64 bit
+	GOARCH=arm64 GOOS=darwin                go build -o _out/ffsclient_macos-arm64                                           ./cmd/ffsclient  # macOS - ARM
 	GOARCH=amd64 GOOS=openbsd               go build -o _out/ffsclient_openbsd-amd64                                         ./cmd/ffsclient  # OpenBSD - 64 bit
 	GOARCH=arm64 GOOS=openbsd               go build -o _out/ffsclient_openbsd-arm64                                         ./cmd/ffsclient  # OpenBSD - ARM
 	GOARCH=amd64 GOOS=freebsd               go build -o _out/ffsclient_freebsd-amd64                                         ./cmd/ffsclient  # FreeBSD - 64 bit

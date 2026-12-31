@@ -15,11 +15,13 @@ cp ffsclient.rb ffsclient_patch.rb
 
 version="$(cd ../../../ && git tag --sort=-v:refname | grep -P 'v[0-9\.]' | head -1 | cut -c2-)"
 cs0="$(cd ../../../ && sha256sum _out/ffsclient_macos-amd64 | cut -d ' ' -f 1)"
+cs1="$(cd ../../../ && sha256sum _out/ffsclient_macos-arm64 | cut -d ' ' -f 1)"
 
-echo "Version: ${version} (${cs0})"
+echo "Version: ${version} (${cs0} | ${cs1})"
 
 sed --regexp-extended  -i "s/<<version>>/${version}/g"  ffsclient_patch.rb
-sed --regexp-extended  -i "s/<<shahash>>/${cs0}/g"      ffsclient_patch.rb
+sed --regexp-extended  -i "s/<<shahash_amd64>>/${cs0}/g" ffsclient_patch.rb
+sed --regexp-extended  -i "s/<<shahash_arm64>>/${cs1}/g" ffsclient_patch.rb
 
 cd ../../../
 git clone https://github.com/Mikescher/homebrew-tap.git _out/homebrew-tap
