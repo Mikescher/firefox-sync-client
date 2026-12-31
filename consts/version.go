@@ -7,7 +7,7 @@ import (
 	"ffsyncclient/goext/langext"
 )
 
-const FFSCLIENT_VERSION = "1.11.0"
+const FFSCLIENT_VERSION = "1.12.0"
 
 type BuildInfo struct {
 	VCS         *string
